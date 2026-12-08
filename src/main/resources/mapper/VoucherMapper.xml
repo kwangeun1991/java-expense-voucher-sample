@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.voucher.adapter.mybatis.VoucherMapper">
+
+  <sql id="voucherColumns">
+    ID, APPLICANT, EXPENSE_DATE, VENDOR, DESCRIPTION, RECEIPT_KEY, STATUS,
+    APPROVER, REJECT_REASON, POSTING_ERROR, SUBMITTED_AT
+  </sql>
+
+  <insert id="insertVoucher"
+          parameterType="com.example.voucher.adapter.mybatis.VoucherRow"
+          useGeneratedKeys="true" keyProperty="id" keyColumn="ID">
+    INSERT INTO VOUCHER (APPLICANT, EXPENSE_DATE, VENDOR, DESCRIPTION, RECEIPT_KEY, STATUS,
+                         APPROVER, REJECT_REASON, POSTING_ERROR, SUBMITTED_AT)
+    VALUES (#{applicant}, #{expenseDate}, #{vendor}, #{description}, #{receiptKey}, #{status},
+            #{approver}, #{rejectReason}, #{postingError}, #{submittedAt})
+  </insert>
+
+  <insert id="insertLine" parameterType="com.example.voucher.adapter.mybatis.LineRow">
+    INSERT INTO VOUCHER_LINE (VOUCHER_ID, LINE_NO, ACCOUNT, SIDE, AMOUNT)
+    VALUES (#{voucherId}, #{lineNo}, #{account}, #{side}, #{amount})
+  </insert>
+
+  <update id="updateState" parameterType="com.example.voucher.adapter.mybatis.VoucherRow">
+    UPDATE VOUCHER
+       SET STATUS = #{status},
+           APPROVER = #{approver},
+           REJECT_REASON = #{rejectReason},
+           POSTING_ERROR = #{postingError}
+     WHERE ID = #{id}
+  </update>
+
+  <select id="selectById" resultType="com.example.voucher.adapter.mybatis.VoucherRow">
+    SELECT <include refid="voucherColumns"/>
+      FROM VOUCHER
+     WHERE ID = #{id}
+  </select>
+
+  <select id="selectByStatus" resultType="com.example.voucher.adapter.mybatis.VoucherRow">
+    SELECT <include refid="voucherColumns"/>
+      FROM VOUCHER
+     WHERE STATUS = #{status}
+     ORDER BY ID
+  </select>
+
+  <select id="selectLines" resultType="com.example.voucher.adapter.mybatis.LineRow">
+    SELECT VOUCHER_ID, LINE_NO, ACCOUNT, SIDE, AMOUNT
+      FROM VOUCHER_LINE
+     WHERE VOUCHER_ID = #{voucherId}
+     ORDER BY LINE_NO
+  </select>
+
+  <select id="countByReceiptKey" resultType="int">
+    SELECT COUNT(*) FROM VOUCHER WHERE RECEIPT_KEY = #{key}
+  </select>
+
+  <select id="countByStatus" resultType="com.example.voucher.adapter.mybatis.StatusCount">
+    SELECT STATUS AS status, COUNT(*) AS cnt
+      FROM VOUCHER
+     GROUP BY STATUS
+  </select>
+
+</mapper>
